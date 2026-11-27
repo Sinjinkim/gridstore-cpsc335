@@ -45,8 +45,17 @@ def build_index(records, key):
     Example: records with ids A, B, A  ->  ({"A": ..., "B": ...}, ["A"])
     Target: expected O(n) time.
     """
-    raise NotImplementedError("Part 1: build_index")
-
+    index = {}
+    duplicates = []
+    seen_duplicates = set()
+    for record in records:
+        value = record[key]
+        if value not in index:
+            index[value] = record 
+        elif value not in seen_duplicates:
+            duplicates.append(value)
+            seen_duplicates.add(value)
+    return index, duplicates 
 
 # =====================================================================
 # PART 2 - Merge sort and binary search                        (Week 4)
@@ -61,7 +70,24 @@ def merge_sort(items, key=lambda x: x):
               (when the keys are equal, take from the LEFT half -> stable)
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 2: merge_sort")
+    if len(items) <= 1:
+        return list(items)
+    mid = len(items) // 2
+    left = merge_sort(items[:mid], key)
+    right = merge_sort(items[mid:], key)
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        # Take from the left on ties to preserve stability.
+        if key(right[j]) < key(left[i]):
+            result.append(right[j])
+            j += 1
+        else:
+            result.append(left[i])
+            i += 1
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
 
 
 def lower_bound(sorted_items, target, key=lambda x: x):
@@ -73,8 +99,14 @@ def lower_bound(sorted_items, target, key=lambda x: x):
     Example: [1, 3, 3, 5, 9] with target 3 -> 1,  target 4 -> 3,  target 10 -> 5
     Target: O(log n).  Keep two pointers lo, hi and halve the range each step.
     """
-    raise NotImplementedError("Part 2: lower_bound")
-
+    lo, hi = 0, len(sorted_items)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if key(sorted_items[mid]) < target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
 
 # =====================================================================
 # PART 3 - Priority queue (binary min-heap)                    (Week 11)
@@ -98,18 +130,43 @@ class MinHeap:
 
     def push(self, priority, item):
         """Add an item. Append at the end, then 'bubble up'. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.push")
+        self._a.append((priority, self._count, item))
+        self._count += 1
+        i = len(self._a) - 1
+        while i > 0:
+            parent = (i - 1) // 2
+            if self._a[parent][:2] <= self._a[i][:2]:
+                break
+            self._a[parent], self._a[i] = self._a[i], self._a[parent]
+            i = parent
 
     def peek(self):
         """Return (priority, item) with the smallest priority without removing it.
         Raise IndexError if the heap is empty. O(1)."""
-        raise NotImplementedError("Part 3: MinHeap.peek")
+        if not self._a:
+            raise IndexError("peek from empty heap")
+        priority, _, item = self._a[0]
+        return priority, item
 
     def pop(self):
         """Remove and return (priority, item) with the smallest priority.
         Move the last entry to the top, then 'bubble down'.
         Raise IndexError if the heap is empty. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.pop")
+        result = self.peek()
+        last = self._a.pop()
+        if self._a:
+            self._a[0] = last
+            i = 0
+            while 2 * i + 1 < len(self._a):
+                child = 2 * i + 1
+                right = child + 1
+                if right < len(self._a) and self._a[right][:2] < self._a[child][:2]:
+                    child = right
+                if self._a[i][:2] <= self._a[child][:2]:
+                    break
+                self._a[i], self._a[child] = self._a[child], self._a[i]
+                i = child
+        return result
 
 
 # =====================================================================
@@ -214,7 +271,29 @@ def kmp_search(text, pattern):
     2) scan the text once, never moving backwards in the text
     Target: O(n + m).  Do not use str.find, str.index, `in` on strings, or re.
     """
-    raise NotImplementedError("Part 7: kmp_search")
+    if not pattern:
+        return []
+    fail = [0] * len(pattern)
+    j = 0
+    for i in range(1, len(pattern)):
+        while j > 0 and pattern[i] != pattern[j]:
+            j = fail[j - 1]
+        if pattern[i] == pattern[j]:
+            j += 1
+        fail[i] = j
+    matches = []
+    j = 0
+    for i, char in enumerate(text):
+        while j > 0 and char != pattern[j]:
+            j = fail[j - 1]
+        if char == pattern[j]:
+            j += 1
+        if j == len(pattern):
+            matches.append(i - j + 1)
+            # Keep the matching suffix to allow overlapping matches.
+            j = fail[j - 1]
+    return matches
+
 
 
 # =====================================================================
@@ -234,7 +313,17 @@ def tour_brute_force(start, stops, dist):
     (do not repeat start at the end). If stops is empty return ([start], 0).
     Target: O(n!) - only for about 9 stops or fewer.
     """
-    raise NotImplementedError("Part 8: tour_brute_force")
+    if not stops:
+        return [start], 0
+    best_order = None
+    best_cost = float("inf")
+    for perm in permutations(stops):
+        order = [start] + list(perm)
+        cost = tour_cost(order, dist)
+        if best_order is None or cost < best_cost:
+            best_order = order
+            best_cost = cost
+    return best_order, best_cost
 
 
 def tour_heuristic(start, stops, dist):
