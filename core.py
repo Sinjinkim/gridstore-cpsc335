@@ -209,10 +209,10 @@ def bfs_reachable(graph, start, blocked_edge=None):
     while queue:
         stop = queue.popleft() 
         order.append(stop)
-    for nxt in sorted(graph[stop]):
-        if nxt not in visited:
-            visited.add(nxt) 
-            queue.append(nxt)
+        for nxt in sorted(graph[stop]):
+            if nxt not in visited and nxt != blocked_edge:
+                visited.add(nxt) 
+                queue.append(nxt)
     return order
 
 
