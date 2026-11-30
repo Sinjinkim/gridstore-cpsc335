@@ -185,7 +185,21 @@ def greedy_select(items, capacity):
     Return (chosen_ids, total_value, total_weight), chosen_ids in the order taken.
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 4: greedy_select")
+    reordered_list = merge_sort(items, key=lambda x: x[2]/ x[1])
+    reordered_list.reverse()
+    chosen_ids = []
+    total_value = 0
+    total_weight = 0
+    
+    
+     for i, item in enumerate(reordered_list):
+        weight = item["weight"]
+        if total + weight < capacity+1:
+            chosen_ids.append(i)
+            total_weight+= weight
+            total_value += reordered_list["value"]
+
+    Return (chosen_ids, total_value, total_weight)
 
 
 # =====================================================================
@@ -203,7 +217,34 @@ def dp_select(items, capacity):
     Return (chosen_ids, total_value, total_weight). chosen_ids in the same order
     as the items list. Target: O(n * capacity) time.
     """
-    raise NotImplementedError("Part 5: dp_select")
+    iLen = len(items)
+    best = [[0]*(capacity+1) for i in range (iLen+1)]
+    
+    for i, item in enumerate(items, start=1):
+        weigth = item["weigth"]
+        value = item["value"]
+        
+        for c in range(capacity+1):
+            best[i][c] = max(
+                best[i][c],
+                best[i-1][c-weight] + value,
+                )
+    
+    chosen = []
+    c = capacity
+    
+    for i in range(iLen, 0, -1):
+        if best[i][c] != best[i-1][c]:
+            chosen.append(i-1)
+            c -= items[i-1]["weight"]
+            
+    
+    chosen_ids = [items[i]["id"] for i in chosen]
+    total_value = best[iLen][capacity]
+    total_weigth = sum(items[i]["weight"] for i in chosen)
+    
+    
+    return chosen_ids, total_value, total_weight
 
 
 # =====================================================================
@@ -219,7 +260,17 @@ def bfs_reachable(graph, start, blocked_edge=None):
     Return a dict  node -> number of hops from start  for every reachable node
     (start itself has 0). Use collections.deque as the queue. Target: O(V + E).
     """
-    raise NotImplementedError("Part 6: bfs_reachable")
+    visited = {start}
+    queue = deque([start])
+    order = []
+    while queue:
+        stop = queue.popleft() 
+        order.append(stop)
+        for nxt in sorted(graph[stop]):
+            if nxt not in visited and nxt != blocked_edge:
+                visited.add(nxt) 
+                queue.append(nxt)
+    return order
 
 
 def dijkstra(graph, start):
@@ -230,7 +281,20 @@ def dijkstra(graph, start):
       prev[node] : the node just before it on that path (prev[start] = None)
     Only reachable nodes appear in dist and prev. Target: O((V + E) log V).
     """
-    raise NotImplementedError("Part 6: dijkstra")
+    dist = {v: float("inf") for v in graph}
+    dist[start] = 0
+    prev = {start: None}
+    pq = [(0, start)] 
+    while pq:
+        d, u = MinHeap.pop(pq) 
+        if d > dist[u]:
+            continue 
+        for v, w in graph[u].items():
+            if d + w < dist[v]:
+                dist[v] = d + w
+                prev[v] = u
+                MinHeap.push(pq, (dist[v], v))
+    return dist, prev
 
 
 def path_to(prev, target):
