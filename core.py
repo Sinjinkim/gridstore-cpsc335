@@ -128,7 +128,21 @@ def greedy_select(items, capacity):
     Return (chosen_ids, total_value, total_weight), chosen_ids in the order taken.
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 4: greedy_select")
+    reordered_list = merge_sort(items, key=lambda x: x[2]/ x[1])
+    reordered_list.reverse()
+    chosen_ids = []
+    total_value = 0
+    total_weight = 0
+    
+    
+     for i, item in enumerate(reordered_list):
+        weight = reordered_list["weight"]
+        if total+ weight <= capacity:
+            chosen_ids.append(i)
+            total_weight+= weight
+            total_value += reordered_list["value"]
+
+    Return (chosen_ids, total_value, total_weight)
 
 
 # =====================================================================
@@ -197,7 +211,7 @@ def bfs_reachable(graph, start, blocked_edge=None):
         order.append(stop)
     for nxt in sorted(graph[stop]):
         if nxt not in visited:
-            visited.add(nxt) # on add
+            visited.add(nxt) 
             queue.append(nxt)
     return order
 
