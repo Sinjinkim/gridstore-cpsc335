@@ -136,8 +136,8 @@ def greedy_select(items, capacity):
     
     
      for i, item in enumerate(reordered_list):
-        weight = reordered_list["weight"]
-        if total+ weight <= capacity:
+        weight = item["weight"]
+        if total + weight < capacity+1:
             chosen_ids.append(i)
             total_weight+= weight
             total_value += reordered_list["value"]
