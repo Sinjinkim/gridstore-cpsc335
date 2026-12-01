@@ -185,22 +185,23 @@ def greedy_select(items, capacity):
     Return (chosen_ids, total_value, total_weight), chosen_ids in the order taken.
     Target: O(n log n).
     """
-    reordered_list = merge_sort(items, key=lambda x: x[2]/ x[1])
-    reordered_list.reverse()
+    reordered_list = merge_sort(
+        items, key=lambda x: -x["value"] / x["weight"]
+    )
+
     chosen_ids = []
     total_value = 0
     total_weight = 0
-    
-    
-     for i, item in enumerate(reordered_list):
+
+    for item in reordered_list:
         weight = item["weight"]
-        if total + weight < capacity+1:
-            chosen_ids.append(i)
-            total_weight+= weight
-            total_value += reordered_list["value"]
 
-    Return (chosen_ids, total_value, total_weight)
+        if total_weight + weight <= capacity:
+            chosen_ids.append(item["id"])
+            total_weight += weight
+            total_value += item["value"]
 
+    return chosen_ids, total_value, total_weight
 
 # =====================================================================
 # PART 5 - Dynamic programming: 0/1 knapsack                (Weeks 6-7)
@@ -217,35 +218,41 @@ def dp_select(items, capacity):
     Return (chosen_ids, total_value, total_weight). chosen_ids in the same order
     as the items list. Target: O(n * capacity) time.
     """
-    iLen = len(items)
-    best = [[0]*(capacity+1) for i in range (iLen+1)]
-    
+    n = len(items)
+    best = [[0] * (capacity + 1) for _ in range(n + 1)]
+
+    # Build the dynamic programming table
     for i, item in enumerate(items, start=1):
-        weigth = item["weigth"]
+        weight = item["weight"]
         value = item["value"]
-        
-        for c in range(capacity+1):
-            best[i][c] = max(
-                best[i][c],
-                best[i-1][c-weight] + value,
+
+        for c in range(capacity + 1):
+            # Skip the current item
+            best[i][c] = best[i - 1][c]
+
+            # Take the current item if it fits
+            if weight <= c:
+                best[i][c] = max(
+                    best[i - 1][c],
+                    best[i - 1][c - weight] + value
                 )
-    
+
+    # Backtrack to identify selected items
     chosen = []
     c = capacity
-    
-    for i in range(iLen, 0, -1):
-        if best[i][c] != best[i-1][c]:
-            chosen.append(i-1)
-            c -= items[i-1]["weight"]
-            
-    
-    chosen_ids = [items[i]["id"] for i in chosen]
-    total_value = best[iLen][capacity]
-    total_weigth = sum(items[i]["weight"] for i in chosen)
-    
-    
-    return chosen_ids, total_value, total_weight
 
+    for i in range(n, 0, -1):
+        if best[i][c] != best[i - 1][c]:
+            chosen.append(i - 1)
+            c -= items[i - 1]["weight"]
+
+    chosen.reverse()
+
+    chosen_ids = [items[i]["id"] for i in chosen]
+    total_value = best[n][capacity]
+    total_weight = sum(items[i]["weight"] for i in chosen)
+
+    return chosen_ids, total_value, total_weight
 
 # =====================================================================
 # PART 6 - Graphs                                           (Weeks 9-10)
@@ -260,18 +267,28 @@ def bfs_reachable(graph, start, blocked_edge=None):
     Return a dict  node -> number of hops from start  for every reachable node
     (start itself has 0). Use collections.deque as the queue. Target: O(V + E).
     """
-    visited = {start}
+    visited = {start: 0}
     queue = deque([start])
-    order = []
-    while queue:
-        stop = queue.popleft() 
-        order.append(stop)
-        for nxt in sorted(graph[stop]):
-            if nxt not in visited and nxt != blocked_edge:
-                visited.add(nxt) 
-                queue.append(nxt)
-    return order
 
+    while queue:
+        current = queue.popleft()
+
+        for neighbor, weight in graph.get(current, []):
+
+            # Ignore the blocked edge in either direction
+            if blocked_edge is not None:
+                u, v = blocked_edge
+
+                if (current == u and neighbor == v) or (
+                    current == v and neighbor == u
+                ):
+                    continue
+
+            if neighbor not in visited:
+                visited[neighbor] = visited[current] + 1
+                queue.append(neighbor)
+
+    return visited
 
 def dijkstra(graph, start):
     """Shortest paths from start (all weights >= 0). Use YOUR MinHeap.
@@ -281,19 +298,29 @@ def dijkstra(graph, start):
       prev[node] : the node just before it on that path (prev[start] = None)
     Only reachable nodes appear in dist and prev. Target: O((V + E) log V).
     """
-    dist = {v: float("inf") for v in graph}
-    dist[start] = 0
+    dist = {start: 0}
     prev = {start: None}
-    pq = [(0, start)] 
-    while pq:
-        d, u = MinHeap.pop(pq) 
+
+    # Use Member 1's custom MinHeap
+    pq = MinHeap()
+    pq.push(0, start)
+
+    while len(pq) > 0:
+        d, u = pq.pop()
+
+        # Skip outdated priority queue entries
         if d > dist[u]:
-            continue 
-        for v, w in graph[u].items():
-            if d + w < dist[v]:
-                dist[v] = d + w
+            continue
+
+        for v, w in graph.get(u, []):
+            new_dist = d + w
+
+            # Relax the edge
+            if new_dist < dist.get(v, float("inf")):
+                dist[v] = new_dist
                 prev[v] = u
-                MinHeap.push(pq, (dist[v], v))
+                pq.push(new_dist, v)
+
     return dist, prev
 
 
@@ -319,8 +346,51 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
-    raise NotImplementedError("Part 6: mst_kruskal")
+    parent = {node: node for node in nodes}
+    rank = {node: 0 for node in nodes}
 
+    # Find the root with path compression
+    def find(node):
+        if parent[node] != node:
+            parent[node] = find(parent[node])
+
+        return parent[node]
+
+    # Combine two components using union by rank
+    def union(u, v):
+        root_u = find(u)
+        root_v = find(v)
+
+        if root_u == root_v:
+            return False
+
+        if rank[root_u] < rank[root_v]:
+            parent[root_u] = root_v
+
+        elif rank[root_u] > rank[root_v]:
+            parent[root_v] = root_u
+
+        else:
+            parent[root_v] = root_u
+            rank[root_u] += 1
+
+        return True
+
+    # Use Member 1's merge sort to order edges by cost
+    ordered_edges = merge_sort(edges, key=lambda edge: edge[2])
+
+    tree_edges = []
+    total_cost = 0
+
+    for u, v, cost in ordered_edges:
+        if union(u, v):
+            tree_edges.append((u, v, cost))
+            total_cost += cost
+
+            if len(tree_edges) == len(nodes) - 1:
+                break
+
+    return tree_edges, total_cost
 
 # =====================================================================
 # PART 7 - String matching                                     (Week 12)
@@ -399,7 +469,75 @@ def tour_heuristic(start, stops, dist):
        reversal helps
     Return (order, cost) in the same format as tour_brute_force.
     """
-    raise NotImplementedError("Part 8: tour_heuristic")
+    if not stops:
+        return [start], 0
+
+    # Step 1: Nearest neighbor
+    order = [start]
+    unvisited = list(stops)
+    current = start
+
+    while unvisited:
+        nearest = min(unvisited, key=lambda stop: dist[current][stop])
+        order.append(nearest)
+        unvisited.remove(nearest)
+        current = nearest
+
+    # Step 2: Optimized 2-opt improvement
+    n = len(order)
+    best_cost = tour_cost(order, dist)
+
+    while True:
+        # Precalculate changes from reversing internal edges
+        reverse_diff = [0] * n
+
+        for k in range(n - 1):
+            a, b = order[k], order[k + 1]
+            reverse_diff[k + 1] = (
+                reverse_diff[k] + dist[b][a] - dist[a][b]
+            )
+
+        best_delta = 0
+        best_pair = None
+
+        # Find the reversal that saves the most travel cost
+        for i in range(1, n - 1):
+            for j in range(i + 1, n):
+                a, b = order[i - 1], order[i]
+                c, d = order[j], order[(j + 1) % n]
+
+                delta = (
+                    dist[a][c] + dist[b][d]
+                    - dist[a][b] - dist[c][d]
+                    + reverse_diff[j] - reverse_diff[i]
+                )
+
+                if delta < best_delta:
+                    best_delta = delta
+                    best_pair = (i, j)
+
+        # Stop when no further improvement is possible
+        if best_pair is None:
+            break
+
+        i, j = best_pair
+
+        candidate = (
+            order[:i]
+            + order[i:j + 1][::-1]
+            + order[j + 1:]
+        )
+
+        new_cost = tour_cost(candidate, dist)
+
+        if new_cost >= best_cost:
+            break
+
+        order = candidate
+        best_cost = new_cost
+
+    return order, best_cost
+    
 
 
 # =====================================================================
