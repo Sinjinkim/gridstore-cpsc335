@@ -1,9 +1,8 @@
 # CPSC 335 Final Project Report
 
-Export this file as a PDF named `Report_<Theme>_<LastName1>_<LastName2>.pdf` and submit it on Canvas.
 
 ## 1. Team and project
-- Project option: GridRestore / ShipSmart / BloodLink
+- Project option: GridRestore 
 - Student A (Parts 1, 2, 3, 7): Sinjin Kim
 - Student B (Parts 4, 5, 6): Kristine Russell 
 - Why we chose this project (2-3 sentences):
@@ -18,7 +17,7 @@ improve the efficiency of these decisions.
 
 
 ## 2. Links
-- Live app (Streamlit Community Cloud):https://bphndfqz8xjk3eee4xkn8c.streamlit.app
+- Live app (Streamlit Community Cloud): https://bphndfqz8xjk3eee4xkn8c.streamlit.app
 - GitHub repository: https://github.com/Sinjinkim/gridstore-cpsc335
 
 ## 3. Self-check result
@@ -220,9 +219,10 @@ the modeled 0/1 knapsack problem.
 
 
 ## 7. The NP-hard part
--We benchmarked the brute-force algorithm locally on a MacBook
-Air M5 using Python's perf_counter() function and a simulated
-distance matrix.
+### Brute-Force Performance
+
+We benchmarked the brute-force algorithm locally on a MacBook
+using Python's perf_counter() function and a simulated distance matrix.
 
 | Number of Stops | Possible Permutations | Execution Time (seconds) |
 |---:|---:|---:|
@@ -300,8 +300,8 @@ I implemented hash-table indexing, merge sort, binary search,
 the custom MinHeap, KMP string matching, and the brute-force
 and heuristic route optimization algorithms. I also optimized
 the 2-opt algorithm and contributed to graph algorithm
-implementation, code integration, and debugging. My additional
-responsibilities included project documentation, GitHub
+implementation, code integration, algorithm testing and debugging. 
+My additional responsibilities included project documentation, GitHub
 management, and application deployment.
 
 ### Kristine Russell
