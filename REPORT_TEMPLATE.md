@@ -3,14 +3,14 @@
 Export this file as a PDF named `Report_<Theme>_<LastName1>_<LastName2>.pdf` and submit it on Canvas.
 
 ## 1. Team and project
-- Project option: GridRestore / ShipSmart / BloodLink
-- Student A (Parts 1, 2, 3, 7):
-- Student B (Parts 4, 5, 6):
+- Project option: GridRestore
+- Student A (Parts 1, 2, 3, 7):Sinjin Kim
+- Student B (Parts 4, 5, 6):Kristine Russell
 - Why we chose this project (2-3 sentences):
 
 ## 2. Links
 - Live app (Streamlit Community Cloud): https://
-- GitHub repository: https://
+- GitHub repository: https://github.com/Sinjinkim/gridstore-cpsc335
 
 ## 3. Self-check result
 Paste a screenshot of `python check_project.py` (the summary lines).
