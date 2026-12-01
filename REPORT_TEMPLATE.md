@@ -18,17 +18,17 @@ Paste a screenshot of `python check_project.py` (the summary lines).
 ## 4. Big-O table
 | Part | Function | Time complexity | One sentence: why |
 |---|---|---|---|
-| 1 | build_index | | |
-| 2 | merge_sort | | |
-| 2 | lower_bound | | |
+| 1 | build_index | O(n) | |
+| 2 | merge_sort | O(n log n) | |
+| 2 | lower_bound | O(log n) | |
 | 3 | MinHeap.push / pop | | |
-| 4 | greedy_select | | |
-| 5 | dp_select | | |
-| 6 | bfs_reachable | | |
-| 6 | dijkstra | | |
-| 6 | mst_kruskal | | |
-| 7 | kmp_search | | |
-| 8 | tour_brute_force | | |
+| 4 | greedy_select | O(n log n) | |
+| 5 | dp_select | O(n * capacity) time | |
+| 6 | bfs_reachable | O(V + E) | |
+| 6 | dijkstra | O((V + E) log V) | |
+| 6 | mst_kruskal | O(E log E) | |
+| 7 | kmp_search | O(n + m) | |
+| 8 | tour_brute_force | O(n!) | |
 | 8 | tour_heuristic | | |
 
 ## 5. Doubling test (Speed report tab)
