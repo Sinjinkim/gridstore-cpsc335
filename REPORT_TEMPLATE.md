@@ -21,7 +21,7 @@ Paste a screenshot of `python check_project.py` (the summary lines).
 | 1 | build_index | O(n) | |
 | 2 | merge_sort | O(n log n) | |
 | 2 | lower_bound | O(log n) | |
-| 3 | MinHeap.push / pop | | |
+| 3 | MinHeap.push / pop | O(log n) | |
 | 4 | greedy_select | O(n log n) | |
 | 5 | dp_select | O(n * capacity) time | |
 | 6 | bfs_reachable | O(V + E) | |
