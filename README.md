@@ -448,16 +448,6 @@ python3 main.py --demo
 - The heuristic route optimizer does not guarantee a globally optimal solution.
 - Benchmark results may vary across different computing environments.
 
-## Future Improvements
-
-Potential extensions include:
-
-- Integration with real-time outage and traffic data.
-- Allocation of multiple repair crews.
-- Additional crew scheduling constraints.
-- Real-time updates to network conditions.
-- More advanced route optimization algorithms.
-- Improved geographical visualizations.
 
 ## Team Contributions
 
@@ -486,7 +476,7 @@ Potential extensions include:
 - Developed initial BFS and Dijkstra implementations.
 - Benchmark analysis 
 - Time complexity analysis 
-- 
+  
 
 ## Acknowledgments
 

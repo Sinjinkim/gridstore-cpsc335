@@ -2,9 +2,14 @@
 
 
 ## 1. Team and project
+
 - Project option: GridRestore 
 - Student A (Parts 1, 2, 3, 7): Sinjin Kim
 - Student B (Parts 4, 5, 6): Kristine Russell 
+- Project option: GridRestore
+- Student A (Parts 1, 2, 3, 7):Sinjin Kim
+- Student B (Parts 4, 5, 6):Kristine Russell
+
 - Why we chose this project (2-3 sentences):
 
 We chose GridRestore because it demonstrates how algorithms and
@@ -18,6 +23,7 @@ improve the efficiency of these decisions.
 
 ## 2. Links
 - Live app (Streamlit Community Cloud): https://bphndfqz8xjk3eee4xkn8c.streamlit.app
+- Live app (Streamlit Community Cloud): https://
 - GitHub repository: https://github.com/Sinjinkim/gridstore-cpsc335
 
 ## 3. Self-check result
@@ -73,6 +79,18 @@ shortcuts were detected in `core.py`.
 Dijkstra's algorithm assumes nonnegative edge weights and the
 project's graph representation. The heuristic complexity depends
 on the number of improvement passes required.
+| 1 | build_index | O(n) | |
+| 2 | merge_sort | O(n log n) | |
+| 2 | lower_bound | O(log n) | |
+| 3 | MinHeap.push / pop | O(log n) | |
+| 4 | greedy_select | O(n log n) | |
+| 5 | dp_select | O(n * capacity) time | |
+| 6 | bfs_reachable | O(V + E) | |
+| 6 | dijkstra | O((V + E) log V) | |
+| 6 | mst_kruskal | O(E log E) | |
+| 7 | kmp_search | O(n + m) | |
+| 8 | tour_brute_force | O(n!) | |
+| 8 | tour_heuristic | | |
 
 ## 5. Doubling test (Speed report tab)
 
